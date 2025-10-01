@@ -10,12 +10,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.practico3.R;
-import com.example.practico3.viewmodel.ProductViewModel;
-import com.example.practico3.viewmodel.ProductViewModel.AddResult;
+import com.example.practico3.viewmodel.ProductLoadViewModel;
+import com.example.practico3.viewmodel.ProductLoadViewModel.AddResult;
 
 public class LoadActivity extends AppCompatActivity {
     private static final String TAG = "LoadActivity";
-    private ProductViewModel vm;
+    private ProductLoadViewModel vm;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,7 +34,8 @@ public class LoadActivity extends AppCompatActivity {
             return;
         }
 
-        vm = new ViewModelProvider(this).get(ProductViewModel.class);
+        // Asignamos al campo (no declarar otra variable local)
+        vm = new ViewModelProvider(this).get(ProductLoadViewModel.class);
 
         vm.getAddResult().observe(this, event -> {
             AddResult res = event == null ? null : event.getContentIfNotHandled();

@@ -3,6 +3,7 @@ package com.example.practico3.list;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,16 +15,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.practico3.R;
 import com.example.practico3.load.LoadActivity;
-import com.example.practico3.list.ProductAdapter;
-import com.example.practico3.model.Producto;
-import com.example.practico3.viewmodel.ProductViewModel;
+import com.example.practico3.viewmodel.ProductListViewModel;
 import com.google.android.material.navigation.NavigationView;
-
-import java.util.List;
 
 public class ListActivity extends AppCompatActivity {
 
-    private ProductViewModel vm;
+    private ProductListViewModel vm;
     private ProductAdapter adapter;
 
     private DrawerLayout drawerLayout;
@@ -35,7 +32,7 @@ public class ListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_list);
 
-
+        // Toolbar + Drawer
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
@@ -47,35 +44,33 @@ public class ListActivity extends AppCompatActivity {
         drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
 
-        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-            @Override public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                drawerLayout.closeDrawers();
-                if (id == R.id.nav_home) {
-                    finish();
-                    return true;
-                } else if (id == R.id.nav_cargar) {
-                    startActivity(new Intent(ListActivity.this, LoadActivity.class));
-                    return true;
-                } else if (id == R.id.nav_listar) {
-
-                    RecyclerView rv = findViewById(R.id.recyclerView);
-                    if (rv != null) rv.scrollToPosition(0);
-                    return true;
-                } else if (id == R.id.nav_salir) {
-                    finishAffinity();
-                    return true;
-                }
-                return false;
+        navigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
+            drawerLayout.closeDrawers();
+            if (id == R.id.nav_home) {
+                finish();
+                return true;
+            } else if (id == R.id.nav_cargar) {
+                startActivity(new Intent(ListActivity.this, LoadActivity.class));
+                return true;
+            } else if (id == R.id.nav_listar) {
+                RecyclerView rv = findViewById(R.id.recyclerView);
+                if (rv != null) rv.scrollToPosition(0);
+                return true;
+            } else if (id == R.id.nav_salir) {
+                finishAffinity();
+                return true;
             }
+            return false;
         });
 
+        // RecyclerView
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         adapter = new ProductAdapter();
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
-        vm = new ViewModelProvider(this).get(ProductViewModel.class);
+        vm = new ViewModelProvider(this).get(ProductListViewModel.class);
         vm.getProducts().observe(this, productos -> adapter.submitList(productos));
     }
 
